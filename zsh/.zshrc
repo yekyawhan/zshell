@@ -147,7 +147,6 @@ zstyle '*:compinit' arguments -D -i -u -C -w
 zstyle ':autocomplete:*history*:*' insert-unambiguous yes
 # ^S
 #zstyle ':autocomplete:menu-search:*' insert-unambiguous yes
-zstyle ':completion:*:*' matcher-list 'm:{[:lower:]-}={[:upper:]_}' '+r:|[.]=**'
 # Autocompletion
 zstyle -e ':autocomplete:list-choices:*' list-lines 'reply=( $(( LINES / 3 )) )'
 # Override history search.
@@ -209,7 +208,6 @@ alias ...='cd ../..'
 zstyle ':autocomplete:*history*:*' insert-unambiguous yes
 # ^S
 #zstyle ':autocomplete:menu-search:*' insert-unambiguous yes
-zstyle ':completion:*:*' matcher-list 'm:{[:lower:]-}={[:upper:]_}' '+r:|[.]=**'
 # Autocompletion
 zstyle -e ':autocomplete:list-choices:*' list-lines 'reply=( $(( LINES / 3 )) )'
 # Override history search.

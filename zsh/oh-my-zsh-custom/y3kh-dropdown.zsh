@@ -18,9 +18,7 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' group-name ''
 
 # group headers: KEEP THEM PLAIN.
-# zsh does not prompt-expand the `format` style in every listing path, and
-# fzf-tab passes it through to fzf as-is - '%F{cyan}%d%f' showed up as literal
-# escape text inside the popup. Text only, no %-escapes.
+# Keep descriptions plain text for consistent rendering in the completion list.
 zstyle ':completion:*:descriptions' format '%d'
 zstyle ':completion:*:messages'     format '%d'
 
@@ -71,34 +69,11 @@ alias theme-atomic='eval "$(oh-my-posh init zsh --config ~/.ohmyposhthemes/atomi
 alias theme-tokyo='eval "$(oh-my-posh init zsh --config ~/.ohmyposhthemes/tokyo.omp.json)"'
 alias theme-jandedobbeleer='eval "$(oh-my-posh init zsh --config ~/.ohmyposhthemes/jandedobbeleer.omp.json)"'
 # ============================================================================
-#  fzf-tab: the coloured dropdown that pops up on TAB (the "youtuber" look)
-# ============================================================================
-if (( $+commands[fzf] )); then
-  # nice dark palette + a tall enough list that it reads like a menu
-  zstyle ':fzf-tab:*' fzf-flags \
-    --color=fg:#a6adc8,bg:#11111b,hl:#f9e2af,fg+:#cdd6f4,bg+:#313244,hl+:#f9e2af \
-    --color=pointer:#f5c2e7,marker:#a6e3a1,spinner:#89dceb,info:#9399b2,border:#45475a,header:#89b4fa
-  zstyle ':fzf-tab:*' fzf-min-height 20
-  zstyle ':fzf-tab:*' switch-group ',' '.'
-  zstyle ':fzf-tab:*' continuous-trigger '/'          # keep the menu open
-  zstyle ':fzf-tab:*' accept-line enter
-  zstyle ':fzf-tab:*' popup-min-size 40 8
-
-  # previews where they help
-  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -1 --color=always $realpath 2>/dev/null | head -40'
-  zstyle ':fzf-tab:complete:systemctl-*:*' fzf-preview 'systemctl status $word 2>/dev/null | head -20'
-  zstyle ':fzf-tab:complete:git-(add|diff|restore|checkout):*' fzf-preview \
-    'git diff --color=always -- $word 2>/dev/null | head -60'
-  zstyle ':fzf-tab:complete:kill:*' fzf-preview \
-    'ps -p ${(M)${(f)"$(ps -eo pid,args)"}:#([[:space:]]|^)$word([[:space:]]|$)} -o pid,args 2>/dev/null'
-fi
-
-# ============================================================================
 #  Input safety: keep ZLE's native self-insert widget intact.
 #  Calling list-choices from self-insert can interfere with BUFFER/cursor
 #  updates and cause duplicated or dropped characters while typing.
-#  zsh-autosuggestions provides inline history suggestions; fzf-tab provides
-#  the coloured dropdown when TAB is pressed.
+#  zsh-autocomplete owns live completion; zsh-autosuggestions provides inline
+#  history suggestions. No custom ZLE self-insert wrapper is installed.
 # ============================================================================
 setopt AUTO_LIST LIST_PACKED
 unsetopt LIST_BEEP

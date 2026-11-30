@@ -29,3 +29,8 @@ jobs:
           while IFS= read -r -d '' file; do
             zsh -n "$file"
           done < <(find zsh -type f \( -name '*.zsh' -o -name '.zshrc' \) -print0)
+
+      - name: Check installer dry-run
+        run: |
+          set -euo pipefail
+          ./install.sh --dry-run --minimal --no-tmux
