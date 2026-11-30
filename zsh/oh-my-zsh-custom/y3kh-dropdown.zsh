@@ -18,7 +18,6 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' group-name ''
 
 # group headers: KEEP THEM PLAIN.
-# zsh does not prompt-expand the `format` style in every listing path, and
 # Keep descriptions plain text for consistent rendering in the completion list.
 zstyle ':completion:*:descriptions' format '%d'
 zstyle ':completion:*:messages'     format '%d'
