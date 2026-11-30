@@ -67,7 +67,7 @@ before touching anything.
 | Area | Contents |
 |---|---|
 | **Your aliases** | your existing `~/.zshrc` / `~/.bashrc` / `~/.bash_aliases` aliases, exports and one-line functions are **imported into `~/.config/y3kh/local.zsh`** during install — nothing is lost, and the old files are backed up |
-| **Shell** | zsh + oh-my-zsh · `zsh-autosuggestions` · `zsh-syntax-highlighting` · **fzf-tab** (TAB opens a coloured dropdown) · a native *list-while-typing* completion wrapper (candidates appear after 2+ characters) |
+| **Shell** | zsh + oh-my-zsh · `zsh-autocomplete` (real-time candidate dropdown while typing) · `zsh-autosuggestions` (inline history suggestions) · `zsh-syntax-highlighting` · **fzf-tab** (TAB opens a coloured fuzzy picker) |
 | **Prompt** | oh-my-posh with 12 themes (default `atomic`) · powerlevel10k config included · Nerd Font glyphs |
 | **History** | **atuin** — SQLite history, fuzzy `Ctrl+R`, per-command duration/directory, Catppuccin theme |
 | **CLI** | `eza` (ls with icons + git status) · `bat` (cat, Catppuccin theme) · `fzf` · `zoxide` · `fd` · `ripgrep` · `delta` (git pager) · `duf` · `ncdu` · `btop` · `tree` · `jq` |
@@ -96,7 +96,7 @@ theme-atomic | theme-tokyo | theme-jandedobbeleer   # quick presets
 | Key | Action |
 |---|---|
 | `Tab` | coloured fzf dropdown of completions (type to filter, `/` keeps it open) |
-| *typing* | candidate list appears by itself after 2+ characters |
+| *typing* | `zsh-autocomplete` shows completion candidates in real time |
 | `Ctrl+R` | atuin fuzzy history (`Ctrl+Y` copies the command) |
 | `Ctrl+T` | fzf file finder with `bat` preview · `Alt+C` fuzzy cd with `eza` tree preview |
 | `Ctrl+G` | ssh host launcher (reads `~/.config/y3kh/ssh-hosts.txt`) |
