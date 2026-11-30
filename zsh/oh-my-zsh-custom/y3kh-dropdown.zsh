@@ -94,30 +94,11 @@ if (( $+commands[fzf] )); then
 fi
 
 # ============================================================================
-#  "dropdown appears while you TYPE"  (auto-list on every keystroke)
-#  zsh-autocomplete's live list does not draw with this config, so we drive
-#  zle's own list-choices from a self-insert wrapper - native, no plugin.
+#  Input safety: keep ZLE's native self-insert widget intact.
+#  Calling list-choices from self-insert can interfere with BUFFER/cursor
+#  updates and cause duplicated or dropped characters while typing.
+#  zsh-autosuggestions provides inline history suggestions; fzf-tab provides
+#  the coloured dropdown when TAB is pressed.
 # ============================================================================
-_y3kh_list_choices() {
-  local -i min=2                     # don't spray a list for 1-char input
-  (( ${#${(z)BUFFER}} )) || return   # empty line
-  (( ${#BUFFER} >= min )) || return
-  zle list-choices 2>/dev/null
-}
-
-_y3kh_self_insert() {
-  zle .self-insert
-  _y3kh_list_choices
-}
-zle -N self-insert _y3kh_self_insert
-
-# keep the list coming after deleting characters too
-_y3kh_backward_delete_char() {
-  zle .backward-delete-char
-  _y3kh_list_choices
-}
-zle -N backward-delete-char _y3kh_backward_delete_char
-
-# big lists: show them packed, and never wait for a slow completion
 setopt AUTO_LIST LIST_PACKED
-unsetopt LIST_BEEP            # the auto-list must never beep/warn on every key
+unsetopt LIST_BEEP
