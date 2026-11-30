@@ -93,7 +93,7 @@ theme-atomic | theme-tokyo | theme-jandedobbeleer   # quick presets
 
 | Key | Action |
 |---|---|
-| `Tab` | insert the top live completion · `↓` opens the candidate menu |
+| `Tab` | insert the top live completion |
 | *typing* | `zsh-autocomplete` shows completion candidates in real time |
 | `Ctrl+R` | atuin fuzzy history (`Ctrl+Y` copies the command) |
 | `Ctrl+T` | fzf file finder with `bat` preview · `Alt+C` fuzzy cd with `eza` tree preview |
