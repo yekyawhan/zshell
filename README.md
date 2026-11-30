@@ -67,7 +67,7 @@ before touching anything.
 | Area | Contents |
 |---|---|
 | **Your aliases** | your existing `~/.zshrc` / `~/.bashrc` / `~/.bash_aliases` aliases, exports and one-line functions are **imported into `~/.config/y3kh/local.zsh`** during install — nothing is lost, and the old files are backed up |
-| **Shell** | zsh + oh-my-zsh · `zsh-autosuggestions` · `zsh-syntax-highlighting` · **fzf-tab** (TAB opens a coloured dropdown) · a native *list-while-typing* completion wrapper (candidates appear after 2+ characters) |
+| **Shell** | zsh + oh-my-zsh · `zsh-autocomplete` (real-time candidate dropdown while typing) · `zsh-autosuggestions` (inline history suggestions) · `zsh-syntax-highlighting` · `Tab` inserts the top candidate; `↓` opens the completion menu |
 | **Prompt** | oh-my-posh with 12 themes (default `atomic`) · powerlevel10k config included · Nerd Font glyphs |
 | **History** | **atuin** — SQLite history, fuzzy `Ctrl+R`, per-command duration/directory, Catppuccin theme |
 | **CLI** | `eza` (ls with icons + git status) · `bat` (cat, Catppuccin theme) · `fzf` · `zoxide` · `fd` · `ripgrep` · `delta` (git pager) · `duf` · `ncdu` · `btop` · `tree` · `jq` |
@@ -95,8 +95,8 @@ theme-atomic | theme-tokyo | theme-jandedobbeleer   # quick presets
 
 | Key | Action |
 |---|---|
-| `Tab` | coloured fzf dropdown of completions (type to filter, `/` keeps it open) |
-| *typing* | candidate list appears by itself after 2+ characters |
+| `Tab` | insert the top live completion · `↓` opens the candidate menu |
+| *typing* | `zsh-autocomplete` shows completion candidates in real time |
 | `Ctrl+R` | atuin fuzzy history (`Ctrl+Y` copies the command) |
 | `Ctrl+T` | fzf file finder with `bat` preview · `Alt+C` fuzzy cd with `eza` tree preview |
 | `Ctrl+G` | ssh host launcher (reads `~/.config/y3kh/ssh-hosts.txt`) |
@@ -171,7 +171,7 @@ interactive prompt). If you fork this, keep your own machine-specific values in
 Built on the work of [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh),
 [oh-my-posh](https://ohmyposh.dev), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions),
 [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting),
-[fzf](https://github.com/junegunn/fzf) & [fzf-tab](https://github.com/Aloxaf/fzf-tab),
+[fzf](https://github.com/junegunn/fzf),
 [atuin](https://atuin.sh), [eza](https://github.com/eza-community/eza), [bat](https://github.com/sharkdp/bat),
 [zoxide](https://github.com/ajeetdsouza/zoxide), [delta](https://github.com/dandavison/delta),
 [lazygit](https://github.com/jesseduffield/lazygit), [tmux](https://github.com/tmux/tmux),

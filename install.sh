@@ -149,15 +149,31 @@ fi
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 for p in "zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions" \
          "zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting" \
-         "fzf-tab https://github.com/Aloxaf/fzf-tab"; do
+         "zsh-autocomplete https://github.com/marlonrichert/zsh-autocomplete"; do
   set -- $p
-  [[ -d "$ZSH_CUSTOM/plugins/$1" ]] || { log "plugin $1"; run git clone --depth 1 "$2" "$ZSH_CUSTOM/plugins/$1"; }
+  [[ -d "$ZSH_CUSTOM/plugins/$1" ]] || {
+    log "plugin $1"
+    if [[ "$1" == "zsh-autocomplete" ]]; then
+      # Pin a tagged upstream release; avoid unreviewed changes on main.
+      run git clone --depth 1 --branch 26.08.04 "$2" "$ZSH_CUSTOM/plugins/$1"
+    else
+      run git clone --depth 1 "$2" "$ZSH_CUSTOM/plugins/$1"
+    fi
+  }
 done
 command -v oh-my-posh >/dev/null || {
   log "oh-my-posh"
   run bash -c 'curl -fsSL https://ohmyposh.dev/install.sh | bash -s -- -d /tmp/omp'
   run sdo install -m755 /tmp/omp/oh-my-posh /usr/local/bin/oh-my-posh
 }
+
+# zsh-autocomplete replaces the distro's global compinit on Ubuntu.
+# Preserve any existing ~/.zshenv content; add this marker only once.
+ZSHENV_FILE="$HOME/.zshenv"
+if ! grep -q 'zshell: zsh-autocomplete' "$ZSHENV_FILE" 2>/dev/null; then
+  log "configuring ~/.zshenv for zsh-autocomplete"
+  run bash -c 'printf "%s\\n" "" "# zshell: zsh-autocomplete" "skip_global_compinit=1" >> "$HOME/.zshenv"'
+fi
 
 # ── 5. dotfiles ──────────────────────────────────────────────────────────────
 log "installing dotfiles"
@@ -277,7 +293,7 @@ cat <<'EOF'
     Ctrl+T   fzf    — fuzzy file finder (bat preview)
     Alt+C    fzf    — fuzzy cd (eza tree preview)
     Ctrl+G   ssh    — ssh host launcher
-    Tab      fzf-tab — coloured completion dropdown
+    Tab      insert top live completion · ↓ opens the candidate menu
     lg / nvim / zj / btop / duf / eza / batcat …
 
   Prompt themes:  theme-list  →  theme tokyo   (atomic is the default)

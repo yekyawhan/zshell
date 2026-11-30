@@ -13,6 +13,11 @@ export PATH="$HOME/.npm-global/bin:$PATH"
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
+# Real-time type-ahead completion. Source before Oh My Zsh and any compdef calls.
+# zsh-autocomplete performs completion initialization itself.
+zstyle ':autocomplete:*' min-input 2
+source "${ZSH_CUSTOM:-$ZSH/custom}/plugins/zsh-autocomplete/zsh-autocomplete.plugin.zsh"
+
 # Use a simple one-line prompt to avoid extra wrapping in the terminal.
 unsetopt PROMPT_CR PROMPT_SP
 PROMPT='%F{green}%n@%m %F{blue}%~%f %# '
@@ -83,14 +88,13 @@ alias profile3='eval "$(oh-my-posh init zsh --config ~/.ohmyposhthemes/atomic.om
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 #plugins=(git)
-plugins=(git sudo docker history fzf-tab zsh-autosuggestions zsh-syntax-highlighting)
+plugins=(git sudo docker history zsh-autosuggestions zsh-syntax-highlighting)
 
 
-# Dropdown completion:
-#  * fzf-tab      -> TAB opens a coloured fzf menu
-#  * zsh-autocomplete -> lists candidates automatically while you type
-#    (must be last in the plugins array, and its Completions dir must be on
-#     fpath before compinit - hence the fpath line below)
+# Completion order:
+#  * zsh-autocomplete is sourced above, before Oh My Zsh and other widgets.
+#  * typing shows live candidates; Tab inserts the top one, ↓ opens the menu.
+#  * zsh-autosuggestions and syntax highlighting load after autocomplete.
 
 source $ZSH/oh-my-zsh.sh
 
@@ -199,7 +203,6 @@ alias update="source ~/.zshrc"
 alias ..='cd ..'
 alias ...='cd ../..'
 
-zstyle '*:compinit' arguments -D -i -u -C -w
 # all Tab widgets
 #zstyle ':autocomplete:*complete*:*' insert-unambiguous yes
 # all history widgets
