@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'install.sh'
+      - 'uninstall.sh'
       - 'zsh/**'
       - '.github/workflows/zsh-config-check.yml'
   push:
@@ -22,6 +23,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y zsh
       - name: Check installer syntax
         run: bash -n install.sh
+      - name: Check uninstaller syntax
+        run: bash -n uninstall.sh
       - name: Check zsh syntax
         shell: bash
         run: |
@@ -34,3 +37,4 @@ jobs:
         run: |
           set -euo pipefail
           ./install.sh --dry-run --minimal --no-tmux
+          ./uninstall.sh --dry-run
