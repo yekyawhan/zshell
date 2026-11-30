@@ -49,18 +49,16 @@ SUDO_PASSWORD='…' bash -c "$(curl -fsSL https://raw.githubusercontent.com/yeky
 > source line is appended). Installer output tells you exactly how many lines it carried over, and any
 > line that looks like it holds a secret is skipped and reported instead of being copied.
 
-| Flag | Effect |
-|---|---|
-| `--dry-run` | print every command, change nothing |
-| `--minimal` | shell + CLI tools only (no desktop, no Neovim) |
-| `--no-desktop` | skip terminal profile / GTK / Cinnamon theming |
-| `--no-nvim` | skip the Neovim config and plugin sync |
-| `--no-tmux` | skip TPM plugin installation |
-| `--keep-zshrc` | keep your existing `~/.zshrc`, just append the `local.zsh` source line |
+The installer is designed to be safe to re-run: it preserves existing personal override files and
+backs up a replaced `~/.zshrc`. Existing plugin directories are left in place; the installer does not
+silently update plugins already cloned on the machine. To update `zsh-autocomplete` manually, run:
 
-The installer is idempotent: re-running skips whatever is already present and only refreshes the
-config files. `--dry-run` runs cleanly from a fresh container, so you can read the exact command set
-before touching anything.
+```bash
+git -C "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autocomplete" fetch --tags
+git -C "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autocomplete" checkout --detach 26.08.04
+```
+
+`--dry-run` prints the planned commands without executing the wrapped system changes.
 
 ## What you get
 
@@ -100,10 +98,32 @@ theme-atomic | theme-tokyo | theme-jandedobbeleer   # quick presets
 | `Ctrl+R` | atuin fuzzy history (`Ctrl+Y` copies the command) |
 | `Ctrl+T` | fzf file finder with `bat` preview · `Alt+C` fuzzy cd with `eza` tree preview |
 | `Ctrl+G` | ssh host launcher (reads `~/.config/y3kh/ssh-hosts.txt`) |
-| `↑` / `↓` | prefix / substring history search |
+| `↑` | history search (as configured) |
+| `↓` | open/navigate the live completion menu when candidates are available |
 | `lg` · `nvim` · `zj` · `btop` · `duf` · `eza` · `batcat` | TUIs and modern tools |
 | `vpn-status` | tailnet + VPN + LAN IP + routes |
 | `nobanner` / `yesbanner` | suppress / restore the fastfetch banner |
+
+### Autocomplete notes and troubleshooting
+
+- `zsh-autocomplete` is sourced before Oh My Zsh; do not move it below
+  `source $ZSH/oh-my-zsh.sh`.
+- New installs clone the upstream `26.08.04` tag. Existing plugin directories are not overwritten
+  or upgraded by a reinstall.
+- The Ubuntu `skip_global_compinit=1` setting is appended to `~/.zshenv` once, while preserving
+  existing content.
+- If the dropdown is missing, verify that
+  `$ZSH_CUSTOM/plugins/zsh-autocomplete/zsh-autocomplete.plugin.zsh` exists, then start a fresh
+  interactive Zsh session. Confirm that `zsh-autocomplete` is sourced before Oh My Zsh.
+- If Tab or arrow-key behavior differs, inspect the active widgets with `bindkey '^I'`,
+  `bindkey '^[[A'`, and `bindkey '^[[B'`. The down-arrow completion menu is context-sensitive;
+  it is not the same action as searching command history.
+- If characters appear duplicated while typing, temporarily disable custom ZLE widget wrappers and
+  test with the native `self-insert` widget. This project intentionally leaves that widget unwrapped.
+
+`--keep-zshrc` preserves your current startup file, so it also preserves its existing plugin setup.
+Use it only if that file already sources `zsh-autocomplete` in the required order; otherwise the
+repository's autocomplete configuration will not become active.
 
 ## Personal overrides — works for any username
 
@@ -132,7 +152,7 @@ config/         fastfetch · atuin (+theme) · lazygit (+theme) · zellij · bat
                 · y3kh/local.zsh.example · y3kh/ssh-hosts.example.txt
 desktop/        style_terminal.sh (terminal profile) · desktop_catppuccin.sh (GTK/Cinnamon/icons/wallpaper)
                 · cinnamon-theme/ (recoloured Cinnamon shell theme)
-docs/demo.png   the screenshot at the top
+docs/hero.png   the screenshot at the top
 ```
 
 ## Requirements
@@ -171,6 +191,7 @@ interactive prompt). If you fork this, keep your own machine-specific values in
 Built on the work of [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh),
 [oh-my-posh](https://ohmyposh.dev), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions),
 [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting),
+[zsh-autocomplete](https://github.com/marlonrichert/zsh-autocomplete),
 [fzf](https://github.com/junegunn/fzf),
 [atuin](https://atuin.sh), [eza](https://github.com/eza-community/eza), [bat](https://github.com/sharkdp/bat),
 [zoxide](https://github.com/ajeetdsouza/zoxide), [delta](https://github.com/dandavison/delta),
