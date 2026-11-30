@@ -45,6 +45,8 @@ move_to_backup() {
   printf '  backed up: %s\n' "$source"
 }
 
+function log() { printf '▸ %s\n' "$*"; }
+
 log "Preparing safe zshell configuration cleanup"
 if (( ! DRY_RUN )); then
   mkdir -p "$BACKUP_DIR"
@@ -83,4 +85,3 @@ else
   printf '%s\n' 'Packages, fonts, plugins, and system binaries were left installed.'
 fi
 
-function log() { printf '▸ %s\n' "$*"; }
