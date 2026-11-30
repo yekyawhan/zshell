@@ -4,7 +4,7 @@
 #  Target: Ubuntu 24.04 / Linux Mint 22.x (Cinnamon)
 #
 #  Usage:
-#    bash install.sh [--dry-run] [--minimal] [--no-desktop] [--no-nvim] [--no-tmux]
+#    bash install.sh [--dry-run] [--minimal] [--no-desktop] [--no-nvim] [--no-tmux] [--keep-zshrc]
 #
 #  Can also be piped straight from GitHub (it clones itself first):
 #    bash -c "$(gh api -H 'Accept: application/vnd.github.raw' \
