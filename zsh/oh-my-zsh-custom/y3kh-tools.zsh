@@ -53,8 +53,8 @@ export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons --color=always --
 export FZF_CTRL_R_OPTS="--preview 'echo {}' --preview-window 'down:3:wrap:rounded' --bind 'ctrl-y:execute-silent(echo -n {2..} | xclip -selection clipboard 2>/dev/null)+abort'"
 
 # Ctrl+T (files), Alt+C (dirs), Ctrl+R (history) — fzf key bindings only.
-# NOT fzf's completion.zsh: it rebinds TAB and would fight fzf-tab (which owns
-# TAB for the coloured dropdown). Also only load them in a real tty: the script
+# NOT fzf's completion.zsh: it rebinds TAB and would conflict with zsh-autocomplete (which owns
+# TAB for live completion). Also only load them in a real tty: the script
 # saves/restores `zle`, which errors under `zsh -i -c` (no zle) and spams stderr.
 if [[ -t 0 && -o interactive ]]; then
   [[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]] && \
