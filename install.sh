@@ -151,7 +151,15 @@ for p in "zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions" 
          "zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting" \
          "zsh-autocomplete https://github.com/marlonrichert/zsh-autocomplete"; do
   set -- $p
-  [[ -d "$ZSH_CUSTOM/plugins/$1" ]] || { log "plugin $1"; run git clone --depth 1 "$2" "$ZSH_CUSTOM/plugins/$1"; }
+  [[ -d "$ZSH_CUSTOM/plugins/$1" ]] || {
+    log "plugin $1"
+    if [[ "$1" == "zsh-autocomplete" ]]; then
+      # Pin a tested upstream release; avoid unreviewed changes on main.
+      run git clone --depth 1 --branch 26.08.04 "$2" "$ZSH_CUSTOM/plugins/$1"
+    else
+      run git clone --depth 1 "$2" "$ZSH_CUSTOM/plugins/$1"
+    fi
+  }
 done
 command -v oh-my-posh >/dev/null || {
   log "oh-my-posh"
