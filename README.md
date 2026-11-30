@@ -60,6 +60,38 @@ git -C "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autocomplete" checkou
 
 `--dry-run` prints the planned commands without executing the wrapped system changes.
 
+## Uninstall
+
+The uninstaller removes zshell-managed **configuration files only**. It does not uninstall packages,
+remove binaries, delete Oh My Zsh or plugins, or modify your shell startup and personal override files.
+
+Clone the repository if you have not already, then preview the cleanup:
+
+```bash
+git clone https://github.com/yekyawhan/zshell.git ~/.dotfiles
+cd ~/.dotfiles
+./uninstall.sh --dry-run
+```
+
+If the preview is correct, run:
+
+```bash
+./uninstall.sh
+```
+
+The script moves the managed configuration files into a timestamped backup directory under
+`~/.local/state/zshell-uninstall/` rather than permanently deleting them. Review that backup if you
+need to restore any configuration.
+
+**Files intentionally preserved:**
+
+- `~/.zshrc`, `~/.zshenv`, `~/.bashrc`, and `~/.bash_aliases`
+- `~/.config/y3kh/local.zsh` and `~/.config/y3kh/ssh-hosts.txt` (your aliases and personal settings)
+- `~/.oh-my-zsh`, installed plugins, fonts, packages, and system binaries
+
+This is a safe configuration cleanup, not a full system uninstall. Inspect the dry-run output before
+confirming the operation.
+
 ## What you get
 
 | Area | Contents |
@@ -144,6 +176,7 @@ The same applies to the `Ctrl+G` host list: `config/y3kh/ssh-hosts.example.txt` 
 
 ```
 install.sh      the installer
+uninstall.sh    safe configuration uninstaller (backs up managed config files)
 zsh/            .zshrc · .p10k.zsh · oh-my-zsh custom files (dropdown, tools, host launcher)
 oh-my-posh/     12 prompt themes (.omp.json)
 tmux/           .tmux.conf (Catppuccin status bar; TPM: resurrect + continuum)
