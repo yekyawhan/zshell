@@ -154,7 +154,7 @@ for p in "zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions" 
   [[ -d "$ZSH_CUSTOM/plugins/$1" ]] || {
     log "plugin $1"
     if [[ "$1" == "zsh-autocomplete" ]]; then
-      # Pin a tested upstream release; avoid unreviewed changes on main.
+      # Pin a tagged upstream release; avoid unreviewed changes on main.
       run git clone --depth 1 --branch 26.08.04 "$2" "$ZSH_CUSTOM/plugins/$1"
     else
       run git clone --depth 1 "$2" "$ZSH_CUSTOM/plugins/$1"
