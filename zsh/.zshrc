@@ -88,13 +88,13 @@ alias profile3='eval "$(oh-my-posh init zsh --config ~/.ohmyposhthemes/atomic.om
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 #plugins=(git)
-plugins=(git sudo docker history fzf-tab zsh-autosuggestions zsh-syntax-highlighting)
+plugins=(git sudo docker history zsh-autosuggestions zsh-syntax-highlighting)
 
 
 # Completion order:
-#  * zsh-autocomplete is sourced above, before Oh My Zsh completion setup.
-#  * fzf-tab is loaded after compinit and before autosuggestions/highlighting.
-#  * typing shows real-time candidates; TAB opens the fzf-tab picker.
+#  * zsh-autocomplete is sourced above, before Oh My Zsh and other widgets.
+#  * typing shows live candidates; Tab inserts the top one, ↓ opens the menu.
+#  * zsh-autosuggestions and syntax highlighting load after autocomplete.
 
 source $ZSH/oh-my-zsh.sh
 
