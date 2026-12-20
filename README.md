@@ -138,6 +138,18 @@ theme-atomic | theme-tokyo | theme-jandedobbeleer   # quick presets
 
 ### Autocomplete notes and troubleshooting
 
+The installer now performs a completion-cache recovery and startup self-test:
+
+- Existing `.zcompdump*` files in the home directory and Oh My Zsh cache are moved
+  (not deleted) to `~/.local/state/zshell/zcompdump-backups/<timestamp>/`.
+- It verifies that the pinned `zsh-autocomplete` plugin files are present.
+- After writing the shell configuration, it starts a real interactive Zsh login
+  session and checks the required completion functions and the Tab widget.
+- If the check detects a startup/cache failure, it backs up any newly generated
+  dump and retries once. A persistent failure is reported with diagnostic output;
+  it is not silently treated as a successful shell setup.
+- `--dry-run` skips live startup checks and does not move or modify cache files.
+
 - `zsh-autocomplete` is sourced before Oh My Zsh; do not move it below
   `source $ZSH/oh-my-zsh.sh`.
 - New installs clone the upstream `26.08.04` tag. Existing plugin directories are not overwritten
