@@ -61,12 +61,15 @@ validate_zsh_startup() {
   local zsh_bin output status
   zsh_bin="$(command -v zsh)" || { warn "zsh binary not found"; return 1; }
   output="$("$zsh_bin" -lic '
-    local missing=0 fn
-    for fn in _setup _autocomplete__history_lines _autocomplete__unambiguous; do
-      if (( ! $+functions[$fn] )); then print -u2 -- "MISSING_COMPLETION_FUNCTION:$fn"; missing=1; fi
-    done
-    print -r -- "ZSH_TAB_BINDING:$(bindkey "^I" 2>/dev/null)"
-    (( missing == 0 )) || exit 20
+    _zshell_installer_check() {
+      local missing=0 fn
+      for fn in _setup _autocomplete__history_lines _autocomplete__unambiguous; do
+        if (( ! $+functions[$fn] )); then print -u2 -- "MISSING_COMPLETION_FUNCTION:$fn"; missing=1; fi
+      done
+      print -r -- "ZSH_TAB_BINDING:$(bindkey "^I" 2>/dev/null)"
+      (( missing == 0 )) || return 20
+    }
+    _zshell_installer_check
   ' 2>&1)"
   status=$?
   if (( status == 0 )) && [[ "$output" == *"ZSH_TAB_BINDING:"*"complete-word"* ]] && [[ "$output" != *"bad math expression"* ]]; then
@@ -77,12 +80,15 @@ validate_zsh_startup() {
   [[ -n "$output" ]] && printf '%s\n' "$output" | tail -n 20 >&2
   backup_zcompdump_caches
   output="$("$zsh_bin" -lic '
-    local missing=0 fn
-    for fn in _setup _autocomplete__history_lines _autocomplete__unambiguous; do
-      (( $+functions[$fn] )) || { print -u2 -- "MISSING_COMPLETION_FUNCTION:$fn"; missing=1; }
-    done
-    print -r -- "ZSH_TAB_BINDING:$(bindkey "^I" 2>/dev/null)"
-    (( missing == 0 )) || exit 20
+    _zshell_installer_check() {
+      local missing=0 fn
+      for fn in _setup _autocomplete__history_lines _autocomplete__unambiguous; do
+        (( $+functions[$fn] )) || { print -u2 -- "MISSING_COMPLETION_FUNCTION:$fn"; missing=1; }
+      done
+      print -r -- "ZSH_TAB_BINDING:$(bindkey "^I" 2>/dev/null)"
+      (( missing == 0 )) || return 20
+    }
+    _zshell_installer_check
   ' 2>&1)"
   status=$?
   if (( status == 0 )) && [[ "$output" == *"ZSH_TAB_BINDING:"*"complete-word"* ]] && [[ "$output" != *"bad math expression"* ]]; then
@@ -223,14 +229,18 @@ done
 
 # Back up potentially incompatible compinit dumps before shell startup.
 backup_zcompdump_caches
-AUTOCOMPLETE_DIR="$ZSH_CUSTOM/plugins/zsh-autocomplete"
-for required in zsh-autocomplete.plugin.zsh Completions/_autocomplete__history_lines Completions/_autocomplete__unambiguous; do
-  if [[ ! -s "$AUTOCOMPLETE_DIR/$required" ]]; then
-    warn "zsh-autocomplete checkout is incomplete: missing $required"
-    exit 1
-  fi
-done
-ok "zsh-autocomplete plugin files verified"
+if (( ! DRY_RUN )); then
+  AUTOCOMPLETE_DIR="$ZSH_CUSTOM/plugins/zsh-autocomplete"
+  for required in zsh-autocomplete.plugin.zsh Completions/_autocomplete__history_lines Completions/_autocomplete__unambiguous; do
+    if [[ ! -s "$AUTOCOMPLETE_DIR/$required" ]]; then
+      warn "zsh-autocomplete checkout is incomplete: missing $required"
+      exit 1
+    fi
+  done
+  ok "zsh-autocomplete plugin files verified"
+else
+  log "dry-run: skipping plugin file checks"
+fi
 
 command -v oh-my-posh >/dev/null || {
   log "oh-my-posh"
