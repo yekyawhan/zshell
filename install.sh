@@ -38,7 +38,7 @@ run()  { if (( DRY_RUN )); then printf '  \033[38;5;245m+ %s\033[0m\n' "$*"; els
 backup_zcompdump_caches() {
   local stamp cache relative destination
   local -a candidates=()
-  stamp="$(date +%Y%m%d-%H%M%S)"
+  stamp="$(date +%Y%m%d-%H%M%S-%N)"
   for cache in "$HOME"/.zcompdump* "${ZSH_CACHE_DIR:-$HOME/.oh-my-zsh/cache}"/.zcompdump*; do
     [[ -e "$cache" || -L "$cache" ]] || continue
     candidates+=("$cache")
@@ -72,7 +72,7 @@ validate_zsh_startup() {
     _zshell_installer_check
   ' 2>&1)"
   status=$?
-  if (( status == 0 )) && [[ "$output" == *"ZSH_TAB_BINDING:"*"complete-word"* ]] && [[ "$output" != *"bad math expression"* ]]; then
+  if (( status == 0 )) && [[ "$output" == *"ZSH_TAB_BINDING:"*"complete-word"* ]] && [[ "$output" != *"bad math expression"* ]] && [[ "$output" != *"autocomplete:"*"command not found"* ]]; then
     ok "Zsh startup and autocomplete checks passed"
     return 0
   fi
