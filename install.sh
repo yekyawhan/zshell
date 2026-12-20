@@ -34,6 +34,65 @@ warn() { printf '\033[38;5;215m!\033[0m %s\n' "$*" >&2; }
 ok()   { printf '\033[38;5;150m✔\033[0m %s\n' "$*"; }
 run()  { if (( DRY_RUN )); then printf '  \033[38;5;245m+ %s\033[0m\n' "$*"; else "$@" ; fi }
 
+# Back up old completion dumps; stale headers can break compinit.
+backup_zcompdump_caches() {
+  local stamp cache relative destination
+  local -a candidates=()
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  for cache in "$HOME"/.zcompdump* "${ZSH_CACHE_DIR:-$HOME/.oh-my-zsh/cache}"/.zcompdump*; do
+    [[ -e "$cache" || -L "$cache" ]] || continue
+    candidates+=("$cache")
+  done
+  for cache in "${candidates[@]}"; do
+    relative="${cache#"$HOME"/}"
+    destination="${XDG_STATE_HOME:-$HOME/.local/state}/zshell/zcompdump-backups/$stamp/$relative"
+    if (( DRY_RUN )); then
+      printf '  would back up completion cache: %s -> %s\n' "$cache" "$destination"
+    else
+      mkdir -p "$(dirname "$destination")"
+      mv -- "$cache" "$destination"
+      ok "backed up stale completion cache: $cache"
+    fi
+  done
+}
+
+validate_zsh_startup() {
+  (( DRY_RUN )) && { log "dry-run: skipping live Zsh startup validation"; return 0; }
+  local zsh_bin output status
+  zsh_bin="$(command -v zsh)" || { warn "zsh binary not found"; return 1; }
+  output="$("$zsh_bin" -lic '
+    local missing=0 fn
+    for fn in _setup _autocomplete__history_lines _autocomplete__unambiguous; do
+      if (( ! $+functions[$fn] )); then print -u2 -- "MISSING_COMPLETION_FUNCTION:$fn"; missing=1; fi
+    done
+    print -r -- "ZSH_TAB_BINDING:$(bindkey "^I" 2>/dev/null)"
+    (( missing == 0 )) || exit 20
+  ' 2>&1)"
+  status=$?
+  if (( status == 0 )) && [[ "$output" == *"ZSH_TAB_BINDING:"*"complete-word"* ]] && [[ "$output" != *"bad math expression"* ]]; then
+    ok "Zsh startup and autocomplete checks passed"
+    return 0
+  fi
+  warn "Zsh startup validation failed; rebuilding completion cache once"
+  [[ -n "$output" ]] && printf '%s\n' "$output" | tail -n 20 >&2
+  backup_zcompdump_caches
+  output="$("$zsh_bin" -lic '
+    local missing=0 fn
+    for fn in _setup _autocomplete__history_lines _autocomplete__unambiguous; do
+      (( $+functions[$fn] )) || { print -u2 -- "MISSING_COMPLETION_FUNCTION:$fn"; missing=1; }
+    done
+    print -r -- "ZSH_TAB_BINDING:$(bindkey "^I" 2>/dev/null)"
+    (( missing == 0 )) || exit 20
+  ' 2>&1)"
+  status=$?
+  if (( status == 0 )) && [[ "$output" == *"ZSH_TAB_BINDING:"*"complete-word"* ]] && [[ "$output" != *"bad math expression"* ]]; then
+    ok "Zsh startup recovered after completion cache rebuild"
+    return 0
+  fi
+  warn "Zsh startup validation still fails after cache rebuild"
+  [[ -n "$output" ]] && printf '%s\n' "$output" | tail -n 30 >&2
+  return 1
+}
 # sudo helper
 #   interactive terminal      -> sudo prompts normally
 #   SUDO_PASSWORD=<pw> set    -> fully unattended
@@ -161,6 +220,18 @@ for p in "zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions" 
     fi
   }
 done
+
+# Back up potentially incompatible compinit dumps before shell startup.
+backup_zcompdump_caches
+AUTOCOMPLETE_DIR="$ZSH_CUSTOM/plugins/zsh-autocomplete"
+for required in zsh-autocomplete.plugin.zsh Completions/_autocomplete__history_lines Completions/_autocomplete__unambiguous; do
+  if [[ ! -s "$AUTOCOMPLETE_DIR/$required" ]]; then
+    warn "zsh-autocomplete checkout is incomplete: missing $required"
+    exit 1
+  fi
+done
+ok "zsh-autocomplete plugin files verified"
+
 command -v oh-my-posh >/dev/null || {
   log "oh-my-posh"
   run bash -c 'curl -fsSL https://ohmyposh.dev/install.sh | bash -s -- -d /tmp/omp'
@@ -236,6 +307,13 @@ if (( ${#IMPORT_FROM[@]} )) && [[ -f "$REPO_DIR/scripts/import-aliases.py" ]]; t
 fi
 run mkdir -p "$HOME/.config/bat/themes" && run cp "$REPO_DIR"/config/bat/themes/*.tmTheme "$HOME/.config/bat/themes/" 2>/dev/null
 run batcat cache --build || true
+
+# Validate the actual interactive startup after installing the shell config.
+if (( ! KEEP_ZSHRC )) || grep -q 'zsh-autocomplete' "$HOME/.zshrc" 2>/dev/null; then
+  validate_zsh_startup || warn "Zsh config was installed, but startup needs manual review; see diagnostics above"
+else
+  warn "--keep-zshrc: skipped autocomplete validation because ~/.zshrc does not reference zsh-autocomplete"
+fi
 
 # ── 6. Myanmar font rendering (optional, harmless elsewhere) ────────────────
 if [[ -f "$REPO_DIR/config/fontconfig/69-y3kh-myanmar-unicode.conf" ]]; then
